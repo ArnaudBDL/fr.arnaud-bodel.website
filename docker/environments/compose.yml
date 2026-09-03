@@ -76,14 +76,14 @@ services:
     ## --
     build:
       context: ../../
-      dockerfile: docker/containers/server/php/Dockerfile
+      dockerfile: docker/containers/server/${APP_RUNTIME:-html}/Dockerfile
 
     ## Mount Volumes.
     ## -- 
     ## Maps the host project directory to the container's working directory.
     ## Ensures changes in the host are reflected in the container.
     volumes:
-      - ../../app:/var/www:rw
+      - ../../app/${APP_RUNTIME:-html}:/var/www:rw
 
     ## User and permissions
     ## --
@@ -128,7 +128,7 @@ services:
     ## Maps the host project directory to the container's working directory.
     ## Ensures changes in the host are reflected in the container.
     volumes:
-      - ../../app:/var/www:ro
+      - ../../app/${APP_RUNTIME:-html}:/var/www:ro
     
     ## Service dependencies.
     ## -- 
