@@ -21,18 +21,25 @@ RUN apk add --no-cache \
     git
 
 
-
 # ------------------------------------------------------------------------
 # WORKDIR & PROJECT
 # ------------------------------------------------------------------------
+
+# -- Set working directory
+# -- Default: /var/www
+WORKDIR /var/www
 
 # -- Expose Node.js port
 # -- Default is 3000
 EXPOSE 3000
 
-# -- Set working directory
-# -- Default: /var/www
-WORKDIR /var/www
+# -- Expose Angular port
+# -- Default is 4200
+EXPOSE 4200
+
+# -- Expose Vite port
+# -- Default is 5173
+EXPOSE 5173
 
 
 # ------------------------------------------------------------------------
@@ -41,4 +48,13 @@ WORKDIR /var/www
 
 # -- Command to run Node.js
 # -- This starts the Node.js application
-CMD ["tail", "-f", "/dev/null"]
+# CMD ["tail", "-f", "/dev/null"]
+CMD ["npm", "start"]
+
+
+# ------------------------------------------------------------------------
+# HEALTHCHECK
+# ------------------------------------------------------------------------
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+    CMD node --version || exit 1
