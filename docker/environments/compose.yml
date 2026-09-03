@@ -1,0 +1,166 @@
+## ========================================================================
+## Arnaud BODEL -- Docker Compose - Development Environment 
+## ========================================================================
+##
+## Create the external network (only once):
+##    docker network create reverse-proxy-network
+##
+## ------------------------------------------------------------------------
+##
+## Build and run the containers:
+##    docker compose --env-file .env -f docker/environments/compose.yml -f docker/environments/compose.dev.yml up -d
+##    docker compose --env-file .env -f docker/environments/compose.yml -f docker/environments/compose.staging.yml up -d
+##    docker compose --env-file .env -f docker/environments/compose.yml -f docker/environments/compose.production.yml up -d
+##
+## Stop and remove the containers:
+##   docker compose --env-file .env -f docker/environments/compose.yml -f docker/environments/compose.dev.yml down
+##   docker compose --env-file .env -f docker/environments/compose.yml -f docker/environments/compose.staging.yml down
+##   docker compose --env-file .env -f docker/environments/compose.yml -f docker/environments/compose.production.yml down
+##
+## Reload the reverse proxy to take the new site into account:
+##    docker exec -it reverse-proxy-nginx nginx -t
+##    docker exec -it reverse-proxy-nginx nginx -s reload
+##
+## Start the containers:
+##  docker start arnaud-bodel-server arnaud-bodel-builder arnaud-bodel-database arnaud-bodel-proxy
+##  docker start arnaud-bodel-server
+##  docker start arnaud-bodel-builder
+##  docker start arnaud-bodel-database
+##  docker start arnaud-bodel-proxy
+##
+## Stop the containers:
+##  docker stop arnaud-bodel-server arnaud-bodel-builder arnaud-bodel-database arnaud-bodel-proxy
+##  docker stop arnaud-bodel-server
+##  docker stop arnaud-bodel-builder
+##  docker stop arnaud-bodel-database
+##  docker stop arnaud-bodel-proxy
+##
+## Bash access to the containers:
+##  docker exec -it arnaud-bodel-server bash
+##  docker exec -it arnaud-bodel-builder bash
+##  docker exec -it arnaud-bodel-database bash
+##  docker exec -it arnaud-bodel-proxy bash
+##
+## ------------------------------------------------------------------------
+##
+## Access:
+##   http://arnaud-bodel.local
+##   https://stage.arnaud-bodel.fr
+##   https://arnaud-bodel.fr
+##
+## ========================================================================
+
+## -----------------------------
+## The App
+## =============================
+name: "arnaud-bodel"
+
+
+## -----------------------------
+## Services
+## =============================
+services:
+
+  # -----------------------------
+  # PHP Application Server
+  # -----------------------------
+  server:
+
+    ## Container name
+    ## --
+    ## Generally useful for direct access and management.
+    ## E.g.: docker exec -it netlab-server bash
+    container_name: "arnaud-bodel-server"
+
+    ## Dockerfile image build configuration.
+    ## --
+    build:
+      context: ../../
+      dockerfile: docker/containers/server/php/Dockerfile
+
+    ## Mount Volumes.
+    ## -- 
+    ## Maps the host project directory to the container's working directory.
+    ## Ensures changes in the host are reflected in the container.
+    volumes:
+      - ../../app:/var/www:rw
+
+    ## User and permissions
+    ## --
+    ## Specifies the user under which the container runs.
+    user: root
+
+    ## Networks the server container will connect to.
+    ## -- 
+    ## Allows communication with other services in the same network.
+    ## Multiple networks can be specified.
+    networks:
+      - arnaud-bodel-network
+      - reverse-proxy-network
+    
+    ## Restart policy for the server container.
+    ## --
+    ## Ensures the server restarts automatically unless stopped manually.
+    ## Options: no | always | on-failure | unless-stopped
+    ## Default: none
+    restart: unless-stopped
+
+
+  # -----------------------------
+  # Nginx Web Server
+  # -----------------------------
+  proxy:
+    
+    ## Container name
+    ## --
+    ## Generally useful for direct access and management.
+    ## E.g.: docker exec -it netlab-proxy bash
+    container_name: "arnaud-bodel-proxy"
+
+    ## Dockerfile image build configuration.
+    ## --
+    build:
+      context: ../../
+      dockerfile: docker/containers/proxy/nginx/Dockerfile
+
+    ## Mount Volumes.
+    ## -- 
+    ## Maps the host project directory to the container's working directory.
+    ## Ensures changes in the host are reflected in the container.
+    volumes:
+      - ../../app:/var/www:ro
+    
+    ## Service dependencies.
+    ## -- 
+    ## Ensures the proxy starts after the specified services are running.
+    depends_on:
+      - server
+
+    ## Networks the proxy container will connect to.
+    ## -- 
+    ## Allows communication with other services in the same network.
+    ## Multiple networks can be specified.
+    networks:
+      - arnaud-bodel-network
+      - reverse-proxy-network
+    
+    ## Restart policy for the proxy container.
+    ## --
+    ## Ensures the proxy restarts automatically unless stopped manually.
+    ## Options: no | always | on-failure | unless-stopped
+    ## Default: none
+    restart: unless-stopped
+
+
+## -----------------------------
+## Networks
+## =============================
+networks:
+
+  # Internal network
+  arnaud-bodel-network:
+    driver: bridge
+  
+  # External proxy network
+  reverse-proxy-network:
+    external: true

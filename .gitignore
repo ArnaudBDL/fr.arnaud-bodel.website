@@ -190,8 +190,7 @@ ssl/
 # Environment files
 .env
 .env.*
-!.env.example
-!.env.*.example
+!/.env.dist
 
 # Secret directories
 secrets/
@@ -312,6 +311,7 @@ temp/
 
 # Local application data
 data/
+.database/
 
 
 # ======================================

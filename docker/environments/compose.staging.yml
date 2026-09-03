@@ -1,0 +1,59 @@
+## ========================================================================
+## Arnaud BODEL -- Docker Compose - Staging Environment
+## ========================================================================
+##
+## Create the external network (only once):
+##    docker network create reverse_proxy__net
+##
+## ------------------------------------------------------------------------
+##
+## Build and run the containers:
+##    docker compose --env-file .env -f docker/environments/compose.yml -f docker/environments/compose.staging.yml up -d
+##
+## Stop and remove the containers:
+##   docker compose --env-file .env -f docker/environments/compose.yml -f docker/environments/compose.staging.yml down
+##
+## Reload the reverse proxy to take the new site into account:
+##    docker exec -it reverse-proxy-nginx nginx -t
+##    docker exec -it reverse-proxy-nginx nginx -s reload
+##
+## Start the containers:
+##  docker start arnaud-bodel-server arnaud-bodel-builder arnaud-bodel-database arnaud-bodel-proxy
+##  docker start arnaud-bodel-server
+##  docker start arnaud-bodel-builder
+##  docker start arnaud-bodel-database
+##  docker start arnaud-bodel-proxy
+##
+## Stop the containers:
+##  docker stop arnaud-bodel-server arnaud-bodel-builder arnaud-bodel-database arnaud-bodel-proxy
+##  docker stop arnaud-bodel-server
+##  docker stop arnaud-bodel-builder
+##  docker stop arnaud-bodel-database
+##  docker stop arnaud-bodel-proxy
+##
+## Bash access to the containers:
+##  docker exec -it arnaud-bodel-server bash
+##  docker exec -it arnaud-bodel-builder bash
+##  docker exec -it arnaud-bodel-database bash
+##  docker exec -it arnaud-bodel-proxy bash
+##
+## ------------------------------------------------------------------------
+##
+## Access:
+##   http://stage.arnaud-bodel.local
+##
+## ========================================================================
+
+services:
+
+  server:
+    env_file:
+      - ../../.env
+      - ../../.env.staging
+
+  proxy:
+    env_file:
+      - ../../.env
+      - ../../.env.staging
+    volumes:
+      - ../containers/proxy/nginx/config/conf.d/default.staging.conf:/etc/nginx/conf.d/default.conf:ro
